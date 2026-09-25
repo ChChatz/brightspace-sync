@@ -1,0 +1,36 @@
+{
+  "_readme": "Copy this file to config.json (which git ignores) and edit it. Keys starting with _ are comments. Full reference: docs/CUSTOMIZING.md",
+
+  "host": "https://brightspace.example.edu",
+
+  "_root": "Folder holding one subfolder per course. Relative paths resolve against this repo; omit to use the repo's parent folder.",
+  "root": "..",
+
+  "_courses": "Run `bsync.py discover` to list your courses and print a ready-to-paste block. `folder` must already exist under root.",
+  "courses": [
+    { "code": "HIST 101", "folder": "HIST 101", "orgUnitId": 123456 },
+    { "code": "CS 210",   "folder": "CS 210",   "orgUnitId": 123457 }
+  ],
+
+  "sync": {
+    "destination_subfolder": "_materials",
+    "mirror_module_structure": true,
+    "announcements": true,
+    "assignments": true,
+    "dropbox_attachments": true,
+    "sharepoint_links": false,
+    "transcripts": {
+      "enabled": false,
+      "partner_id": null,
+      "language_prefix": "en",
+      "sentences_per_paragraph": 5,
+      "browser_fallback": true,
+      "filename_template": "Transcript - {title}.md"
+    }
+  },
+
+  "_auth": "Extra URL fragments that mean 'your identity provider wants a human'. Microsoft Entra/ADFS are built in.",
+  "auth": {
+    "idp_markers": []
+  }
+}

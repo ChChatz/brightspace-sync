@@ -1,0 +1,19 @@
+# Your personal settings: course IDs, host, local paths
+config.json
+
+# Runtime state: manifest of your files, caches, logs, enrolment dumps
+state/
+
+# Sessions and browser profiles must never be committed (they hold live tokens).
+# They live in %USERPROFILE%\bsync-env by default; these catch overrides.
+session.json
+profile/
+bsync-env/
+
+# Python / downloads
+__pycache__/
+*.pyc
+*.part
+*.tmp
+.venv/
+venv/
