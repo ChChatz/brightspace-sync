@@ -1,5 +1,5 @@
 """Stubbed tests for the auth logic. No browser or network required."""
-import sys, types, io, contextlib
+import sys, types, io, contextlib, tempfile
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
@@ -185,6 +185,40 @@ out = se.render_links([("Week 1", [{"kind": "quiz", "text": "Quiz 1",
                       "https://d2l.school.test")
 check("links.md makes relative links absolute on the configured host",
       "(https://d2l.school.test/d2l/common/dialogs/quickLink/x)" in out)
+
+print("\nfile ownership / summaries:")
+
+with tempfile.TemporaryDirectory() as d:
+    # REGRESSION: the manifest used to be saved only after the last course, so
+    # stopping a long sync turned every file it had downloaded into "yours".
+    path = Path(d) / "state" / "manifest.json"
+    se.Manifest(path).record("HIST 101/a.pdf", size=1)
+    check("a recorded file is still owned if the run stops there",
+          se.Manifest(path).owns("HIST 101/a.pdf"))
+
+    # A cloud-sync client or antivirus can briefly lock the file on Windows.
+    m = se.Manifest(path)
+    real_replace = se.os.replace
+
+    def locked(*a):
+        raise PermissionError("locked")
+
+    se.os.replace = locked
+    try:
+        m.record("HIST 101/b.pdf", size=1)
+        survived = True
+    except OSError:
+        survived = False
+    finally:
+        se.os.replace = real_replace
+    check("a locked manifest does not abort the sync", survived)
+    m.save()
+    check("and the entry is kept for the next save",
+          se.Manifest(path).owns("HIST 101/b.pdf"))
+
+long_text = "Read the brief. " * 200 + "FINAL REQUIREMENT"
+out = se.render_assignments([{"Name": "Essay 1", "CustomInstructions": {"Text": long_text}}])
+check("long assignment instructions are not cut off", "FINAL REQUIREMENT" in out)
 
 print(f"\n{sum(results)}/{len(results)} passed")
 sys.exit(0 if all(results) else 1)

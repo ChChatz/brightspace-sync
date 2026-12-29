@@ -100,7 +100,7 @@ All under `"sync"`:
 | Flag | Default | Produces |
 |---|---|---|
 | `announcements` | `true` | `announcements.md` |
-| `assignments` | `true` | `assignments.md` (due and close dates, allowed types, rubric names, instructions truncated to 1,500 chars) |
+| `assignments` | `true` | `assignments.md` (due and close dates, allowed types, rubric names, full instructions) |
 | `dropbox_attachments` | `true` | `Assignment Dropbox/<assignment>/<file>` |
 | `sharepoint_links` | `false` | files behind OneDrive/SharePoint share links (see §6) |
 | `transcripts.enabled` | `false` | Kaltura caption transcripts (see §5) |
@@ -138,7 +138,10 @@ captured.
 
 The browser fallback only runs in courses whose LTI table already shows Kaltura
 entries. That's deliberate: from metadata alone, a publisher tool launch (Cengage,
-Pearson…) looks identical to a Kaltura launch, and it must never be opened.
+Pearson…) looks identical to a Kaltura launch. So in a course that uses **both**, an
+LTI 1.3 publisher link may be opened once, then remembered as "not Kaltura" and skipped
+from then on. If you don't want that, set `"browser_fallback": false`; you lose
+transcripts for LTI 1.3 videos only.
 
 **Other video platforms** (Panopto, YuJa, Echo360, YouTube) aren't supported. To add
 one, copy the structure of `kaltura_transcripts.py`. See

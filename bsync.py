@@ -616,7 +616,7 @@ def sync_course(page, ver, course, cfg, manifest, apply_changes):
             stats["new" if verb == "new" else "updated"] += 1
 
     # Video lectures: LTI link topics that launch Kaltura. Pulled as Markdown
-    # transcripts. See TRANSCRIPTS.md for the resolution chain.
+    # transcripts. See docs/HOW-IT-WORKS.md for the resolution chain.
     tcfg = cfg["sync"].get("transcripts") or {}
     if tcfg.get("enabled"):
         import kaltura_transcripts as kt

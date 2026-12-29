@@ -61,9 +61,14 @@ More docs: [How it works](docs/HOW-IT-WORKS.md) ·
 | 7 | **OneDrive/SharePoint share links** found in HTML topics or module pages (folder links pull every file, recursively) | next to the page that links them, marked `[OneDrive]` | `sharepoint_links` |
 | 8 | **Kaltura video transcripts** from published caption tracks | `Transcript - <title>.md` in the module folder | `transcripts.enabled` |
 
-Things it **deliberately never opens**: quizzes, discussions, dropbox submission pages,
-and publisher tools (Cengage, Pearson…). Loading those can mark content viewed or touch
-proctored-quiz launch flows.
+Things it **deliberately never opens**: quizzes, discussions and dropbox submission
+pages. Loading those can mark content viewed or touch proctored-quiz launch flows.
+
+Publisher tools (Cengage, Pearson…) aren't opened either, with **one exception**: if you
+turn transcripts on, then in a course that also has Kaltura videos, a publisher link may
+be opened once in a hidden browser to check whether it's a video. To rule that out, set
+`"browser_fallback": false`
+([details](docs/CUSTOMIZING.md#video-transcripts-kaltura)).
 
 ## Quick start (Windows)
 
@@ -94,20 +99,21 @@ PATH*).
 4. **Sign in.** Double-click `scripts\windows\login.cmd`. A browser window opens. Sign
    in normally (SSO + MFA). Leave it open until the console says it succeeded.
 
-5. **Find your courses.**
+5. **Find your courses.** Open PowerShell in the repo folder (in File Explorer, open
+   `brightspace-sync`, type `powershell` in the address bar and press Enter), then run:
 
-   ```bash
-   "%USERPROFILE%\bsync-env\venv\Scripts\python.exe" bsync.py discover
+   ```powershell
+   & "$env:USERPROFILE\bsync-env\venv\Scripts\python.exe" bsync.py discover
    ```
 
    It lists every enrolment and prints a ready-to-paste `"courses"` block. Paste the
    courses you want into `config.json`, set each `folder` to the name of the local
    course folder, and **create those folders** if they don't exist yet.
 
-6. **Dry run, then sync.**
+6. **Dry run, then sync.** In the same PowerShell window:
 
-   ```bash
-   "%USERPROFILE%\bsync-env\venv\Scripts\python.exe" bsync.py sync
+   ```powershell
+   & "$env:USERPROFILE\bsync-env\venv\Scripts\python.exe" bsync.py sync
    ```
 
    A dry run lists everything it *would* download and writes nothing. When it looks
@@ -157,6 +163,8 @@ The summary at the end:
 
 ## Commands
 
+Run these from the repo folder with the environment's Python, as in the quick start.
+
 | Command | What it does |
 |---|---|
 | `bsync.py login` | Opens a browser to sign in (SSO + MFA) and saves the session |
@@ -195,10 +203,15 @@ Environment overrides: `BSYNC_HOME` (venv/profile/session location), `BSYNC_PROF
   overwrites paths listed there.** Anything else already on disk is reported as
   `kept yours, not overwritten` and left alone. Drop your own notes into
   `_materials/` freely.
+- **Don't write notes directly on a synced file.** If you annotate a downloaded slide
+  deck and the instructor later updates it, the new version replaces yours. Save your
+  annotated copy under a different name and it will never be touched. The same goes for
+  `announcements.md`, `assignments.md`, `links.md` and transcripts.
 - **There is no delete code path.** If an instructor unpublishes a file, your local
   copy stays.
 - Downloads are **atomic** (`file.part` → rename), so an interrupted run never leaves
-  a half-written file.
+  a half-written file. The manifest is saved after every file, so the next run picks up
+  where it stopped.
 - Unchanged files cost nothing. Change detection uses Brightspace's
   `LastModifiedDate`, HTTP `HEAD` size and `Last-Modified`, declared attachment sizes,
   or SharePoint's size and modified time, and only then a SHA-256.

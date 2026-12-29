@@ -24,7 +24,7 @@ bsync.py sync
  │   ├─ pass 6  dropbox list          → attachments + assignments.md
  │   └─ pass 7  news                  → announcements.md
  ├─ save refreshed cookies
- └─ save manifest (only with --apply)
+ └─ final manifest save (only with --apply; also saved after every file)
 ```
 
 ## Authentication
@@ -91,7 +91,8 @@ Video lectures are LTI link topics. Two resolution paths:
 
 Guards: the browser fallback runs only in courses whose LTI table has Kaltura entries,
 because a publisher LTI 1.3 launch is indistinguishable by metadata (same `ToolId`,
-same `ActivityType`). Links found in the table *without* an entry id are cached as
+same `ActivityType`). In a course with both, a publisher LTI 1.3 link is therefore
+rendered once and then cached as "not Kaltura". Links found in the table *without* an entry id are cached as
 "not Kaltura" (`-`).
 
 Captions come from Kaltura's public API with an **anonymous widget session**

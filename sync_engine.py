@@ -66,7 +66,19 @@ class Manifest:
         return rel in self.files
 
     def record(self, rel, **fields):
+        """Mark a path as owned, and save at once.
+
+        A run that is stopped part-way must not forget the files it already wrote:
+        they would look like yours and never be updated again. Only called with
+        --apply, so a dry run still writes nothing.
+        """
         self.files[rel] = {**fields, "syncedAt": datetime.now(timezone.utc).isoformat()}
+        try:
+            self.save()
+        except OSError:
+            # Briefly locked by a cloud-sync client or antivirus. The entry stays in
+            # memory; the next record, or the save at the end of the run, writes it.
+            pass
 
     def save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -411,7 +423,7 @@ def render_assignments(folders):
         text = (instr.get("Text") or "").strip() or _strip_html(instr.get("Html"))
         if text:
             lines.append("")
-            lines.append(text[:1500])
+            lines.append(text)
         lines.append("")
 
     return "\n".join(lines).rstrip() + "\n"
